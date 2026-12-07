@@ -78,7 +78,7 @@
                   <button class="button button-secondary" id="generate-walls" type="button">Gerar obstáculos</button>
                   <button class="button button-quiet" id="clear-grid" type="button">Limpar grade</button>
                 </div>
-                <p class="interaction-hint">Clique nas células para adicionar ou remover obstáculos.</p>
+                <p class="interaction-hint">Clique ou use espaço para alternar obstáculos. Setas movem o foco pela grade.</p>
                 <div class="legend" aria-label="Legenda da grade">
                   <span><i class="legend-swatch swatch-start"></i>Início</span>
                   <span><i class="legend-swatch swatch-end"></i>Destino</span>
@@ -91,7 +91,7 @@
                   <span class="visual-meta">14 × 24 células</span>
                 </div>
                 <div class="grid-frame">
-                  <div class="search-grid" id="search-grid" role="grid" aria-label="Grade interativa de busca"></div>
+                  <div class="search-grid" id="search-grid" role="grid" aria-label="Grade interativa de busca" aria-rowcount="14" aria-colcount="24"></div>
                 </div>
                 <p class="status-line" id="search-status" role="status" aria-live="polite">Prepare a grade e inicie uma busca.</p>
               </div>
