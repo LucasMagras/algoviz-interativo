@@ -140,30 +140,77 @@ function findSearchResult(algorithm) {
   return { path, visitOrder };
 }
 
-function showSearchResult(result, algorithm) {
+function setSearchBusy(busy) {
+  for (const id of ['start-search', 'generate-walls', 'clear-grid', 'search-algorithm']) {
+    document.getElementById(id).disabled = busy;
+  }
+}
+
+function waitForSearchStep(milliseconds) {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
+async function showSearchResult(result, algorithm) {
+  searchState.running = true;
+  setSearchBusy(true);
   searchGrid.querySelectorAll('.cell--visited, .cell--path').forEach((cell) => {
     cell.classList.remove('cell--visited', 'cell--path');
   });
 
-  for (const index of result.visitOrder) {
-    if (index !== searchState.start && index !== searchState.goal) {
-      searchGrid.querySelector(`[data-index="${index}"]`)?.classList.add('cell--visited');
-    }
-  }
-
-  for (const index of result.path) {
-    if (index !== searchState.start && index !== searchState.goal) {
-      searchGrid.querySelector(`[data-index="${index}"]`)?.classList.add('cell--path');
-    }
-  }
-
   const label = algorithm === 'bfs' ? 'BFS' : 'DFS';
-  searchStatus.textContent = result.path.length
-    ? `${label} encontrou um caminho de ${result.path.length} passos após visitar ${result.visitOrder.length} células.`
-    : `${label} visitou ${result.visitOrder.length} células e não encontrou caminho. Tente remover alguns obstáculos.`;
+  searchStatus.textContent = `${label} está explorando a grade…`;
+
+  try {
+    for (const index of result.visitOrder) {
+      if (index !== searchState.start && index !== searchState.goal) {
+        searchGrid.querySelector(`[data-index="${index}"]`)?.classList.add('cell--visited');
+        await waitForSearchStep(10);
+      }
+    }
+
+    for (const index of result.path) {
+      if (index !== searchState.start && index !== searchState.goal) {
+        searchGrid.querySelector(`[data-index="${index}"]`)?.classList.add('cell--path');
+        await waitForSearchStep(22);
+      }
+    }
+
+    searchStatus.textContent = result.path.length
+      ? `${label} encontrou um caminho de ${result.path.length} passos após visitar ${result.visitOrder.length} células.`
+      : `${label} visitou ${result.visitOrder.length} células e não encontrou caminho. Tente remover alguns obstáculos.`;
+  } finally {
+    searchState.running = false;
+    setSearchBusy(false);
+  }
 }
 
 document.getElementById('start-search').addEventListener('click', () => {
   const algorithm = document.getElementById('search-algorithm').value;
   showSearchResult(findSearchResult(algorithm), algorithm);
 });
+
+function clearSearchMarks() {
+  searchGrid.querySelectorAll('.cell--visited, .cell--path').forEach((cell) => {
+    cell.classList.remove('cell--visited', 'cell--path');
+  });
+}
+
+document.getElementById('generate-walls').addEventListener('click', () => {
+  searchState.walls.clear();
+  for (let index = 0; index < ROWS * COLS; index += 1) {
+    if (index !== searchState.start && index !== searchState.goal && Math.random() < 0.2) {
+      searchState.walls.add(index);
+    }
+  }
+  renderGrid();
+  searchStatus.textContent = 'Novo cenário criado. Escolha BFS ou DFS e procure o caminho.';
+});
+
+document.getElementById('clear-grid').addEventListener('click', () => {
+  searchState.walls.clear();
+  clearSearchMarks();
+  renderGrid();
+  searchStatus.textContent = 'Grade limpa. O início e o destino continuam nos mesmos lugares.';
+});
+
+document.getElementById('search-algorithm').addEventListener('change', clearSearchMarks);
