@@ -345,3 +345,37 @@ const speedNames = { 1: 'Lenta', 2: 'Suave', 3: 'Média', 4: 'Rápida', 5: 'Máx
 sortSpeed.addEventListener('input', () => {
   document.getElementById('speed-label').textContent = speedNames[sortSpeed.value];
 });
+
+const themeToggle = document.getElementById('theme-toggle');
+const themeColorMeta = document.getElementById('theme-color-meta');
+
+function savedTheme() {
+  try {
+    return window.localStorage.getItem('algoviz-theme');
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme, remember = false) {
+  const selectedTheme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = selectedTheme;
+  const nextTheme = selectedTheme === 'dark' ? 'claro' : 'escuro';
+  themeToggle.setAttribute('aria-label', `Ativar tema ${nextTheme}`);
+  themeToggle.title = `Ativar tema ${nextTheme}`;
+  themeColorMeta.content = selectedTheme === 'dark' ? '#10191f' : '#f9fbf7';
+
+  if (remember) {
+    try {
+      window.localStorage.setItem('algoviz-theme', selectedTheme);
+    } catch {
+      // A alternância continua funcionando se o navegador bloquear o armazenamento.
+    }
+  }
+}
+
+applyTheme(savedTheme() || 'dark');
+themeToggle.addEventListener('click', () => {
+  const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(nextTheme, true);
+});
