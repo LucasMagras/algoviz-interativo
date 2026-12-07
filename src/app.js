@@ -214,3 +214,51 @@ document.getElementById('clear-grid').addEventListener('click', () => {
 });
 
 document.getElementById('search-algorithm').addEventListener('change', clearSearchMarks);
+
+const SORT_COUNT = 42;
+const sortBarsElement = document.getElementById('sort-bars');
+const sortStatus = document.getElementById('sort-status');
+const sortAlgorithm = document.getElementById('sort-algorithm');
+const sortState = { values: [], running: false };
+
+function makeRandomValues() {
+  return Array.from({ length: SORT_COUNT }, () => 12 + Math.floor(Math.random() * 89));
+}
+
+function renderSortBars(activeIndexes = [], sortedIndexes = []) {
+  const active = new Set(activeIndexes);
+  const sorted = new Set(sortedIndexes);
+  const fragment = document.createDocumentFragment();
+
+  sortState.values.forEach((value, index) => {
+    const bar = document.createElement('span');
+    const modifiers = [];
+    if (active.has(index)) modifiers.push('sort-bar--active');
+    if (sorted.has(index)) modifiers.push('sort-bar--sorted');
+    bar.className = `sort-bar${modifiers.length ? ` ${modifiers.join(' ')}` : ''}`;
+    bar.style.setProperty('--bar-height', `${value}%`);
+    bar.setAttribute('aria-hidden', 'true');
+    fragment.append(bar);
+  });
+
+  sortBarsElement.replaceChildren(fragment);
+  sortBarsElement.setAttribute('aria-label', `Valores: ${sortState.values.join(', ')}`);
+}
+
+function updateSortComplexity() {
+  const isInsertion = sortAlgorithm.value === 'insertion';
+  document.getElementById('sort-complexity').textContent = isInsertion
+    ? 'O(n²) · pior caso'
+    : 'O(n²) · comparação';
+}
+
+function shuffleSortValues() {
+  sortState.values = makeRandomValues();
+  renderSortBars();
+  sortStatus.textContent = 'Valores embaralhados. Escolha o algoritmo e inicie a ordenação.';
+}
+
+document.getElementById('shuffle-bars').addEventListener('click', shuffleSortValues);
+sortAlgorithm.addEventListener('change', updateSortComplexity);
+updateSortComplexity();
+shuffleSortValues();
