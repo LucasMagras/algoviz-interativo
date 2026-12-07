@@ -59,6 +59,10 @@ O trabalho foi dividido em branches de funcionalidade, integradas à `main` por 
 
 Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para ver os comandos e os tipos de commit adotados.
 
+## Reflexão
+
+Leia [reflexao.md](reflexao.md) para a reflexão sobre os conceitos de Git e GitHub aplicados neste projeto.
+
 ## Publicação
 
 O GitHub Pages publica a pasta raiz da branch `main`. Para habilitar em outro fork: abra **Settings → Pages**, escolha **Deploy from a branch**, selecione `main` e `/(root)`, e salve.
