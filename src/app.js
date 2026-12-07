@@ -219,6 +219,7 @@ const SORT_COUNT = 42;
 const sortBarsElement = document.getElementById('sort-bars');
 const sortStatus = document.getElementById('sort-status');
 const sortAlgorithm = document.getElementById('sort-algorithm');
+const sortSpeed = document.getElementById('sort-speed');
 const sortState = { values: [], running: false };
 
 function makeRandomValues() {
@@ -267,6 +268,11 @@ function waitForSortStep(milliseconds) {
   return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 }
 
+function getSortDelay() {
+  const delays = { 1: 60, 2: 35, 3: 20, 4: 10, 5: 3 };
+  return delays[sortSpeed.value] || delays[3];
+}
+
 async function bubbleSort() {
   const values = sortState.values;
   const sorted = [];
@@ -274,11 +280,11 @@ async function bubbleSort() {
   for (let end = values.length - 1; end > 0; end -= 1) {
     for (let index = 0; index < end; index += 1) {
       renderSortBars([index, index + 1], sorted);
-      await waitForSortStep(20);
+      await waitForSortStep(getSortDelay());
       if (values[index] > values[index + 1]) {
         [values[index], values[index + 1]] = [values[index + 1], values[index]];
         renderSortBars([index, index + 1], sorted);
-        await waitForSortStep(20);
+        await waitForSortStep(getSortDelay());
       }
     }
     sorted.push(end);
@@ -297,10 +303,10 @@ async function insertionSort() {
 
     while (position >= 0 && values[position] > current) {
       renderSortBars([position, position + 1], sortedPrefix);
-      await waitForSortStep(20);
+      await waitForSortStep(getSortDelay());
       values[position + 1] = values[position];
       renderSortBars([position + 1], sortedPrefix);
-      await waitForSortStep(20);
+      await waitForSortStep(getSortDelay());
       position -= 1;
     }
 
@@ -317,6 +323,7 @@ async function runSorting() {
   document.getElementById('start-sort').disabled = true;
   document.getElementById('shuffle-bars').disabled = true;
   sortAlgorithm.disabled = true;
+  sortSpeed.disabled = true;
   sortStatus.textContent = `Executando ${sortAlgorithm.options[sortAlgorithm.selectedIndex].text}…`;
 
   try {
@@ -328,7 +335,13 @@ async function runSorting() {
     document.getElementById('start-sort').disabled = false;
     document.getElementById('shuffle-bars').disabled = false;
     sortAlgorithm.disabled = false;
+    sortSpeed.disabled = false;
   }
 }
 
 document.getElementById('start-sort').addEventListener('click', runSorting);
+
+const speedNames = { 1: 'Lenta', 2: 'Suave', 3: 'Média', 4: 'Rápida', 5: 'Máxima' };
+sortSpeed.addEventListener('input', () => {
+  document.getElementById('speed-label').textContent = speedNames[sortSpeed.value];
+});
