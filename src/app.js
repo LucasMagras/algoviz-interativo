@@ -89,3 +89,81 @@ searchGrid.addEventListener('click', (event) => {
 });
 
 renderGrid();
+
+function getNeighbors(index) {
+  const row = Math.floor(index / COLS);
+  const column = index % COLS;
+  const neighbors = [];
+
+  if (row > 0) neighbors.push(index - COLS);
+  if (column < COLS - 1) neighbors.push(index + 1);
+  if (row < ROWS - 1) neighbors.push(index + COLS);
+  if (column > 0) neighbors.push(index - 1);
+  return neighbors;
+}
+
+function findSearchResult(algorithm) {
+  const pending = [searchState.start];
+  const visited = new Set([searchState.start]);
+  const previous = new Map();
+  const visitOrder = [];
+  let cursor = 0;
+  let found = false;
+
+  while (algorithm === 'bfs' ? cursor < pending.length : pending.length > 0) {
+    const current = algorithm === 'bfs' ? pending[cursor++] : pending.pop();
+    visitOrder.push(current);
+
+    if (current === searchState.goal) {
+      found = true;
+      break;
+    }
+
+    for (const neighbor of getNeighbors(current)) {
+      if (visited.has(neighbor) || searchState.walls.has(neighbor)) continue;
+      visited.add(neighbor);
+      previous.set(neighbor, current);
+      pending.push(neighbor);
+    }
+  }
+
+  const path = [];
+  if (found) {
+    let current = searchState.goal;
+    while (current !== searchState.start) {
+      path.push(current);
+      current = previous.get(current);
+    }
+    path.reverse();
+  }
+
+  return { path, visitOrder };
+}
+
+function showSearchResult(result, algorithm) {
+  searchGrid.querySelectorAll('.cell--visited, .cell--path').forEach((cell) => {
+    cell.classList.remove('cell--visited', 'cell--path');
+  });
+
+  for (const index of result.visitOrder) {
+    if (index !== searchState.start && index !== searchState.goal) {
+      searchGrid.querySelector(`[data-index="${index}"]`)?.classList.add('cell--visited');
+    }
+  }
+
+  for (const index of result.path) {
+    if (index !== searchState.start && index !== searchState.goal) {
+      searchGrid.querySelector(`[data-index="${index}"]`)?.classList.add('cell--path');
+    }
+  }
+
+  const label = algorithm === 'bfs' ? 'BFS' : 'DFS';
+  searchStatus.textContent = result.path.length
+    ? `${label} encontrou um caminho de ${result.path.length} passos após visitar ${result.visitOrder.length} células.`
+    : `${label} visitou ${result.visitOrder.length} células e não encontrou caminho. Tente remover alguns obstáculos.`;
+}
+
+document.getElementById('start-search').addEventListener('click', () => {
+  const algorithm = document.getElementById('search-algorithm').value;
+  showSearchResult(findSearchResult(algorithm), algorithm);
+});
