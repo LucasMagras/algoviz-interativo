@@ -262,3 +262,73 @@ document.getElementById('shuffle-bars').addEventListener('click', shuffleSortVal
 sortAlgorithm.addEventListener('change', updateSortComplexity);
 updateSortComplexity();
 shuffleSortValues();
+
+function waitForSortStep(milliseconds) {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
+async function bubbleSort() {
+  const values = sortState.values;
+  const sorted = [];
+
+  for (let end = values.length - 1; end > 0; end -= 1) {
+    for (let index = 0; index < end; index += 1) {
+      renderSortBars([index, index + 1], sorted);
+      await waitForSortStep(20);
+      if (values[index] > values[index + 1]) {
+        [values[index], values[index + 1]] = [values[index + 1], values[index]];
+        renderSortBars([index, index + 1], sorted);
+        await waitForSortStep(20);
+      }
+    }
+    sorted.push(end);
+  }
+
+  renderSortBars([], values.map((_, index) => index));
+}
+
+async function insertionSort() {
+  const values = sortState.values;
+
+  for (let index = 1; index < values.length; index += 1) {
+    const current = values[index];
+    let position = index - 1;
+    const sortedPrefix = values.slice(0, index).map((_, itemIndex) => itemIndex);
+
+    while (position >= 0 && values[position] > current) {
+      renderSortBars([position, position + 1], sortedPrefix);
+      await waitForSortStep(20);
+      values[position + 1] = values[position];
+      renderSortBars([position + 1], sortedPrefix);
+      await waitForSortStep(20);
+      position -= 1;
+    }
+
+    values[position + 1] = current;
+    renderSortBars([], values.slice(0, index + 1).map((_, itemIndex) => itemIndex));
+  }
+
+  renderSortBars([], values.map((_, index) => index));
+}
+
+async function runSorting() {
+  if (sortState.running) return;
+  sortState.running = true;
+  document.getElementById('start-sort').disabled = true;
+  document.getElementById('shuffle-bars').disabled = true;
+  sortAlgorithm.disabled = true;
+  sortStatus.textContent = `Executando ${sortAlgorithm.options[sortAlgorithm.selectedIndex].text}…`;
+
+  try {
+    if (sortAlgorithm.value === 'bubble') await bubbleSort();
+    else await insertionSort();
+    sortStatus.textContent = `${sortAlgorithm.options[sortAlgorithm.selectedIndex].text} concluiu a ordenação dos ${sortState.values.length} valores.`;
+  } finally {
+    sortState.running = false;
+    document.getElementById('start-sort').disabled = false;
+    document.getElementById('shuffle-bars').disabled = false;
+    sortAlgorithm.disabled = false;
+  }
+}
+
+document.getElementById('start-sort').addEventListener('click', runSorting);
