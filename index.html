@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10191f">
+    <meta name="description" content="Explore algoritmos de busca e ordenação em visualizações interativas, gratuitas e em português.">
+    <title>AlgoViz — Laboratório de Algoritmos</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="src/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#laboratorio">Pular para o laboratório</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#inicio" aria-label="AlgoViz, início"><span class="brand-mark" aria-hidden="true">A</span>Algo<span>Viz</span></a>
+        <nav aria-label="Navegação principal">
+          <a href="#laboratorio">Laboratório</a>
+          <a href="#sobre">Sobre</a>
+        </nav>
+        <a class="github-link" href="https://github.com/LucasMagras/algoviz-interativo" target="_blank" rel="noreferrer">Código no GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main id="inicio">
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> LABORATÓRIO INTERATIVO · 01</p>
+            <h1>Algoritmos que<br><span>você pode ver.</span></h1>
+            <p>Explore busca e ordenação passo a passo. Mude os dados, escolha uma estratégia e descubra como cada algoritmo trabalha.</p>
+            <a class="hero-link" href="#laboratorio">Abrir laboratório <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit-center"><span>O(n)</span><span class="orbit-dot"></span></div>
+            <span class="orbit-label label-a">01 / BUSCA</span>
+            <span class="orbit-label label-b">02 / ORDENAÇÃO</span>
+            <span class="orbit-label label-c">ITERAR → APRENDER</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section" id="laboratorio" aria-labelledby="lab-title">
+        <div class="container">
+          <div class="section-topline">
+            <div>
+              <p class="eyebrow eyebrow-dark">MÃO NA MASSA</p>
+              <h2 id="lab-title">Escolha um laboratório<span class="accent">.</span></h2>
+            </div>
+            <p class="section-note">Cada passo acontece diante de você.<br>Sem instalação, direto no navegador.</p>
+          </div>
+
+          <div class="lab-card">
+            <div class="tab-bar" role="tablist" aria-label="Laboratórios de algoritmos">
+              <button class="tab-button is-active" id="tab-search" type="button" role="tab" aria-selected="true" aria-controls="panel-search" tabindex="0">
+                <span class="tab-number">01</span> Busca em grade
+              </button>
+              <button class="tab-button" id="tab-sort" type="button" role="tab" aria-selected="false" aria-controls="panel-sort" tabindex="-1">
+                <span class="tab-number">02</span> Ordenação
+              </button>
+            </div>
+
+            <section class="lab-panel" id="panel-search" role="tabpanel" aria-labelledby="tab-search">
+              <div class="control-panel">
+                <p class="panel-kicker">BUSCA EM GRADE</p>
+                <h3>Encontre o caminho.</h3>
+                <p class="panel-description">Defina obstáculos na grade e compare duas estratégias de busca.</p>
+                <label class="field-label" for="search-algorithm">Algoritmo</label>
+                <select class="select-control" id="search-algorithm">
+                  <option value="bfs">Busca em largura (BFS)</option>
+                  <option value="dfs">Busca em profundidade (DFS)</option>
+                </select>
+                <div class="control-actions">
+                  <button class="button button-primary" id="start-search" type="button">Encontrar caminho <span aria-hidden="true">→</span></button>
+                  <button class="button button-secondary" id="generate-walls" type="button">Gerar obstáculos</button>
+                  <button class="button button-quiet" id="clear-grid" type="button">Limpar grade</button>
+                </div>
+                <p class="interaction-hint">Clique nas células para adicionar ou remover obstáculos.</p>
+                <div class="legend" aria-label="Legenda da grade">
+                  <span><i class="legend-swatch swatch-start"></i>Início</span>
+                  <span><i class="legend-swatch swatch-end"></i>Destino</span>
+                  <span><i class="legend-swatch swatch-wall"></i>Obstáculo</span>
+                </div>
+              </div>
+              <div class="visual-panel">
+                <div class="visual-heading">
+                  <div><p class="panel-kicker">VISUALIZAÇÃO</p><h3>Grade de busca</h3></div>
+                  <span class="visual-meta">14 × 24 células</span>
+                </div>
+                <div class="grid-frame">
+                  <div class="search-grid" id="search-grid" role="grid" aria-label="Grade interativa de busca"></div>
+                </div>
+                <p class="status-line" id="search-status" role="status" aria-live="polite">Prepare a grade e inicie uma busca.</p>
+              </div>
+            </section>
+
+            <section class="lab-panel sort-panel" id="panel-sort" role="tabpanel" aria-labelledby="tab-sort" hidden>
+              <div class="control-panel">
+                <p class="panel-kicker">ORDENAÇÃO</p>
+                <h3>Coloque em ordem.</h3>
+                <p class="panel-description">Observe comparações e trocas enquanto os valores se organizam.</p>
+                <label class="field-label" for="sort-algorithm">Algoritmo</label>
+                <select class="select-control" id="sort-algorithm">
+                  <option value="bubble">Bubble sort</option>
+                  <option value="insertion">Insertion sort</option>
+                </select>
+                <div class="control-actions">
+                  <button class="button button-primary" id="start-sort" type="button">Ordenar valores <span aria-hidden="true">→</span></button>
+                  <button class="button button-secondary" id="shuffle-bars" type="button">Embaralhar valores</button>
+                  <label class="speed-control" for="sort-speed">Velocidade <span id="speed-label">Média</span><input id="sort-speed" type="range" min="1" max="5" value="3"></label>
+                </div>
+                <p class="interaction-hint">Troque o algoritmo e repita para comparar o processo.</p>
+              </div>
+              <div class="visual-panel">
+                <div class="visual-heading">
+                  <div><p class="panel-kicker">VISUALIZAÇÃO</p><h3>Valores em movimento</h3></div>
+                  <span class="visual-meta" id="sort-complexity">O(n²) · comparação</span>
+                </div>
+                <div class="sort-frame"><div class="sort-bars" id="sort-bars" role="img" aria-label="Valores aguardando embaralhamento"></div></div>
+                <p class="status-line" id="sort-status" role="status" aria-live="polite">Embaralhe os valores para começar.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section" id="sobre" aria-labelledby="about-title">
+        <div class="container about-inner">
+          <div>
+            <p class="eyebrow eyebrow-dark">APRENDER FAZENDO</p>
+            <h2 id="about-title">Uma ideia fica mais clara quando ganha forma<span class="accent">.</span></h2>
+          </div>
+          <div class="about-copy">
+            <p>O AlgoViz é um projeto educacional para transformar algoritmos em experiências visuais. Use os controles, teste cenários diferentes e acompanhe os estados que cada estratégia visita.</p>
+            <p class="about-meta"><span>PROJETO ACADÊMICO</span><span>HTML · CSS · JAVASCRIPT</span></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">A</span>Algo<span>Viz</span></a>
+        <p>Visualize. Experimente. Entenda.</p>
+        <a href="https://github.com/LucasMagras/algoviz-interativo" target="_blank" rel="noreferrer">Código aberto <span aria-hidden="true">↗</span></a>
+      </div>
+    </footer>
+  </body>
+</html>
