@@ -36,9 +36,11 @@ const ROWS = 14;
 const COLS = 24;
 const searchGrid = document.getElementById('search-grid');
 const searchStatus = document.getElementById('search-status');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const searchState = {
   start: Math.floor(ROWS / 2) * COLS + 2,
   goal: Math.floor(ROWS / 2) * COLS + COLS - 3,
+  activeCell: Math.floor(ROWS / 2) * COLS + 2,
   walls: new Set(),
   running: false,
 };
@@ -61,6 +63,7 @@ function renderGrid() {
     cell.type = 'button';
     cell.className = `cell${kind === 'open' ? '' : ` cell--${kind}`}`;
     cell.dataset.index = String(index);
+    cell.tabIndex = index === searchState.activeCell ? 0 : -1;
     cell.setAttribute('role', 'gridcell');
     cell.setAttribute('aria-label', `Linha ${row}, coluna ${column}: ${kind === 'start' ? 'início' : kind === 'end' ? 'destino' : kind === 'wall' ? 'obstáculo' : 'livre'}`);
     fragment.append(cell);
@@ -69,12 +72,24 @@ function renderGrid() {
   searchGrid.replaceChildren(fragment);
 }
 
+function focusGridCell(index) {
+  searchState.activeCell = index;
+  searchGrid.querySelectorAll('.cell').forEach((cell) => {
+    cell.tabIndex = Number(cell.dataset.index) === index ? 0 : -1;
+  });
+  searchGrid.querySelector(`[data-index="${index}"]`)?.focus();
+}
+
 searchGrid.addEventListener('click', (event) => {
   const cell = event.target.closest('.cell');
   if (!cell || searchState.running) return;
 
   const index = Number(cell.dataset.index);
-  if (index === searchState.start || index === searchState.goal) return;
+  searchState.activeCell = index;
+  if (index === searchState.start || index === searchState.goal) {
+    focusGridCell(index);
+    return;
+  }
 
   if (searchState.walls.has(index)) {
     searchState.walls.delete(index);
@@ -85,7 +100,24 @@ searchGrid.addEventListener('click', (event) => {
   }
 
   renderGrid();
-  searchGrid.querySelector(`[data-index="${index}"]`)?.focus();
+  focusGridCell(index);
+});
+
+searchGrid.addEventListener('keydown', (event) => {
+  const cell = event.target.closest('.cell');
+  if (!cell) return;
+
+  const index = Number(cell.dataset.index);
+  let nextIndex = index;
+  if (event.key === 'ArrowUp' && index >= COLS) nextIndex -= COLS;
+  if (event.key === 'ArrowDown' && index < (ROWS - 1) * COLS) nextIndex += COLS;
+  if (event.key === 'ArrowLeft' && index % COLS > 0) nextIndex -= 1;
+  if (event.key === 'ArrowRight' && index % COLS < COLS - 1) nextIndex += 1;
+
+  if (nextIndex !== index) {
+    event.preventDefault();
+    focusGridCell(nextIndex);
+  }
 });
 
 renderGrid();
@@ -147,7 +179,7 @@ function setSearchBusy(busy) {
 }
 
 function waitForSearchStep(milliseconds) {
-  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+  return new Promise((resolve) => window.setTimeout(resolve, reducedMotion.matches ? 0 : milliseconds));
 }
 
 async function showSearchResult(result, algorithm) {
@@ -269,6 +301,7 @@ function waitForSortStep(milliseconds) {
 }
 
 function getSortDelay() {
+  if (reducedMotion.matches) return 0;
   const delays = { 1: 60, 2: 35, 3: 20, 4: 10, 5: 3 };
   return delays[sortSpeed.value] || delays[3];
 }
@@ -344,4 +377,38 @@ document.getElementById('start-sort').addEventListener('click', runSorting);
 const speedNames = { 1: 'Lenta', 2: 'Suave', 3: 'Média', 4: 'Rápida', 5: 'Máxima' };
 sortSpeed.addEventListener('input', () => {
   document.getElementById('speed-label').textContent = speedNames[sortSpeed.value];
+});
+
+const themeToggle = document.getElementById('theme-toggle');
+const themeColorMeta = document.getElementById('theme-color-meta');
+
+function savedTheme() {
+  try {
+    return window.localStorage.getItem('algoviz-theme');
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme, remember = false) {
+  const selectedTheme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = selectedTheme;
+  const nextTheme = selectedTheme === 'dark' ? 'claro' : 'escuro';
+  themeToggle.setAttribute('aria-label', `Ativar tema ${nextTheme}`);
+  themeToggle.title = `Ativar tema ${nextTheme}`;
+  themeColorMeta.content = selectedTheme === 'dark' ? '#10191f' : '#f9fbf7';
+
+  if (remember) {
+    try {
+      window.localStorage.setItem('algoviz-theme', selectedTheme);
+    } catch {
+      // A alternância continua funcionando se o navegador bloquear o armazenamento.
+    }
+  }
+}
+
+applyTheme(savedTheme() || 'dark');
+themeToggle.addEventListener('click', () => {
+  const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(nextTheme, true);
 });

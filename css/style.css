@@ -14,6 +14,19 @@
   --font: "Segoe UI", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+  --night: #e8efe9;
+  --night-raised: #dce7df;
+  --night-line: #bac9be;
+  --paper: #f9fbf7;
+  --paper-muted: #edf2ec;
+  --white: #172329;
+  --mint: #4f8e37;
+  --cyan: #287f75;
+  --orange: #c75c34;
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 28px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
@@ -33,6 +46,9 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .site-header nav a, .github-link { color: #bec9c8; font-size: .8rem; transition: color .18s ease; }
 .site-header nav a:hover, .github-link:hover, .site-footer a:hover { color: var(--mint); }
 .github-link span, .site-footer a span { margin-left: 4px; color: var(--mint); }
+.theme-toggle { min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid #39484d; background: transparent; color: #dce5e1; cursor: pointer; font-size: .68rem; }
+.theme-toggle > span:first-child { color: var(--mint); font-size: 1rem; }
+.theme-toggle:hover { border-color: var(--mint); }
 
 .hero { overflow: hidden; background: var(--night); color: var(--white); }
 .hero-inner { min-height: 540px; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 48px; padding-block: 64px 72px; }
@@ -102,6 +118,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .search-grid { min-width: 620px; display: grid; grid-template-columns: repeat(24, minmax(13px, 1fr)); gap: 3px; }
 .cell { min-width: 13px; aspect-ratio: 1; padding: 0; border: 1px solid #d8e1db; background: #fbfdf9; cursor: pointer; transition: background-color .12s ease, border-color .12s ease, transform .12s ease; }
 .cell:hover { z-index: 1; border-color: #79ad61; transform: scale(1.12); }
+.cell:focus-visible { z-index: 2; outline: 2px solid #317d68; outline-offset: 1px; }
 .cell--start { border-color: #58c7bb; background: var(--cyan); }
 .cell--end { border-color: #ff9c6b; background: var(--orange); }
 .cell--wall { border-color: #56666d; background: #56666d; }
@@ -128,6 +145,28 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .footer-inner p, .footer-inner > a:last-child { margin: 0; font-size: .68rem; }
 .footer-inner .brand { color: var(--white); }
 
+:root[data-theme="light"] .site-header,
+:root[data-theme="light"] .site-footer { background: var(--paper); color: #526158; }
+:root[data-theme="light"] .site-header { border-bottom: 1px solid #dce5dc; }
+:root[data-theme="light"] .site-header nav a,
+:root[data-theme="light"] .github-link,
+:root[data-theme="light"] .footer-inner p { color: #526158; }
+:root[data-theme="light"] .site-header .brand,
+:root[data-theme="light"] .footer-inner .brand { color: var(--ink); }
+:root[data-theme="light"] .theme-toggle { border-color: #bdcabe; color: #33453b; }
+:root[data-theme="light"] .hero { background: var(--night); color: var(--ink); }
+:root[data-theme="light"] .hero .eyebrow,
+:root[data-theme="light"] .hero-copy > p:not(.eyebrow) { color: #506158; }
+:root[data-theme="light"] .hero-link { border-color: #98a89b; color: var(--ink); }
+:root[data-theme="light"] .orbit { border-color: rgba(79,142,55,.32); }
+:root[data-theme="light"] .orbit-two { border-color: rgba(40,127,117,.28); }
+:root[data-theme="light"] .orbit-center { border-color: rgba(23,35,41,.25); }
+:root[data-theme="light"] .orbit-label { color: #526158; }
+:root[data-theme="light"] .orbit-label.label-b { color: #287f75; }
+:root[data-theme="light"] .orbit-label.label-c { color: #4f8e37; }
+:root[data-theme="light"] .lab-card { background: #fff; }
+:root[data-theme="light"] .footer-inner p { color: #65736a; }
+
 @media (max-width: 920px) {
   .hero-inner { min-height: 470px; gap: 24px; }
   .hero-art { width: min(100%, 390px); }
@@ -143,6 +182,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   .site-header nav { gap: 15px; }
   .site-header nav a, .github-link { font-size: .69rem; }
   .github-link { display: none; }
+  .theme-toggle-label { display: none; }
   .hero-inner { min-height: 0; grid-template-columns: 1fr; padding-block: 57px 50px; }
   .hero h1 { font-size: clamp(3rem, 14vw, 4.5rem); }
   .hero-copy > p:not(.eyebrow) { font-size: .88rem; }
